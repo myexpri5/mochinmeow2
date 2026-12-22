@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<title>Admin panel · mochi n meow</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script>try{var t=localStorage.getItem("mnm_theme");if(t)document.documentElement.dataset.theme=JSON.parse(t)}catch(e){}</script>
+<style>
+.duty-hero{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.1rem}
+.duty-hero>div{padding:1rem 1.1rem;border-radius:18px;background:linear-gradient(135deg,color-mix(in srgb,var(--b1) 28%,transparent),color-mix(in srgb,var(--b2) 22%,transparent));border:1px solid var(--stroke)}
+.duty-hero small{color:var(--muted);font-size:.72rem;font-weight:600;letter-spacing:.06em}
+.duty-hero b{display:block;font-family:var(--font-head);font-size:1.25rem;margin-top:.3rem}
+.fchips .fchip[aria-pressed="true"]{color:#fff;border-color:transparent;background:linear-gradient(120deg,#d93a5a,#ff7790)}
+.fchips .fchip[aria-pressed="false"]{color:var(--text)}
+@media (max-width:620px){.duty-hero{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside id="side"></aside>
+  <main class="main">
+    <div class="page-head">
+      <div><h1 id="ttl">Overview</h1><p id="sub"></p></div>
+      <div class="clock"><b id="clock">--:--:--</b><span id="clockDate"></span></div>
+    </div>
+    <div class="banner inf" id="devnote"></div>
+
+    <!-- OVERVIEW -->
+    <div class="tab" id="tab-overview">
+      <div class="grid g-stats">
+        <div class="glass stat" data-tilt><small>EMPLOYEES</small><div class="v" id="o1">0</div><div class="s">registered</div></div>
+        <div class="glass stat" data-tilt><small>PRESENT TODAY</small><div class="v" id="o2">0</div><div class="s" id="o2s">—</div></div>
+        <div class="glass stat" data-tilt><small>LATE TODAY</small><div class="v" id="o3">0</div><div class="s" id="o3s">—</div></div>
+        <div class="glass stat" data-tilt><small>PENDING LEAVE</small><div class="v" id="o4">0</div><div class="s"><a href="#leave" style="color:var(--a);font-weight:600">Review requests →</a></div></div>
+      </div>
+      <section class="glass pad">
+        <div class="card-title"><h3>Today's timings</h3><span class="chip mute" id="boardCount"></span></div>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Employee</th><th>Status</th><th>Check-in</th><th>Check-out</th><th>Hours</th><th>Sheet</th></tr></thead>
+          <tbody id="board"></tbody>
+        </table></div>
+      </section>
+      <div class="cards-2">
+        <section class="glass pad"><div class="card-title"><h3>Waiting for approval</h3><a href="#leave">All requests →</a></div><div class="list" id="pendList"></div></section>
+        <section class="glass pad"><div class="card-title"><h3>Last 7 days · people present</h3></div><div class="bars" id="wkBars"></div></section>
+      </div>
+    </div>
+
+    <!-- ATTENDANCE -->
+    <div class="tab" id="tab-attendance" hidden>
+      <div class="toolbar">
+        <div class="seg" role="tablist"><button class="on" data-view="grid">Month grid</button><button data-view="day">Day timings</button></div>
+        <div style="display:flex;gap:.7rem;flex-wrap:wrap;align-items:center">
+          <div class="month-nav glass" id="monthCtl" style="padding:.35rem;border-radius:18px"><button class="icon-btn" id="prev" aria-label="Previous month"></button><h2 id="mlabel"></h2><button class="icon-btn" id="next" aria-label="Next month"></button></div>
+          <div class="field" id="dayCtl" style="margin:0;display:none"><input type="date" id="dayPick" aria-label="Pick a date"></div>
+          <button class="btn btn-ghost" id="csv"></button>
+        </div>
+      </div>
+      <section class="glass pad" id="gridWrap">
+        <div class="tbl-wrap"><table class="mg" id="mg"></table></div>
+        <div class="keys"><span><i style="background:var(--good)"></i>P = Present</span><span><i style="background:var(--warn)"></i>L = Late</span><span><i style="background:var(--info)"></i>V = Leave</span><span><i style="background:var(--bad)"></i>A = Absent</span><span>Click a name for the full daily log</span></div>
+      </section>
+      <section class="glass pad" id="dayWrap" hidden>
+        <div class="card-title"><h3 id="dayTitle">Day timings</h3><span class="chip mute" id="dayCount"></span></div>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Employee</th><th>Status</th><th>Check-in</th><th>Check-out</th><th>Hours</th><th>Timing</th></tr></thead>
+          <tbody id="dayBody"></tbody>
+        </table></div>
+      </section>
+    </div>
+
+    <!-- LEAVE -->
+    <div class="tab" id="tab-leave" hidden>
+      <div class="fchips" id="fchips"></div>
+      <div class="list" id="leaveList"></div>
+    </div>
+
+    <!-- DUTY TIMING -->
+    <div class="tab" id="tab-duty" hidden>
+      <div class="cards-2">
+        <form class="glass pad" id="dutyForm" novalidate>
+          <div class="card-title"><h3>Duty timing</h3><span class="chip mute" id="dutyState">Saved</span></div>
+          <div class="banner no" id="dutyMsg" role="alert"></div>
+          <div class="row2">
+            <div class="field"><label for="dStart">Duty starts</label><input type="time" id="dStart" required></div>
+            <div class="field"><label for="dEnd">Duty ends</label><input type="time" id="dEnd" required></div>
+          </div>
+          <div class="field"><label for="dGrace">Grace period (minutes)</label><input type="number" id="dGrace" min="0" max="180" step="1" inputmode="numeric"><span class="hint">Check-in within this time after duty start is still counted as on time.</span></div>
+          <div class="field" style="margin-bottom:.4rem"><label>Weekly off days</label></div>
+          <div class="fchips" id="dOff" style="margin-bottom:1.2rem" role="group" aria-label="Weekly off days"></div>
+          <div style="display:flex;gap:.7rem;flex-wrap:wrap">
+            <button class="btn btn-primary" type="submit" id="dSave">Save duty timing</button>
+            <button class="btn btn-ghost" type="button" id="dReset">Reset to default</button>
+          </div>
+        </form>
+        <section class="glass pad">
+          <div class="card-title"><h3>Preview</h3></div>
+          <div class="duty-hero"><div><small>DUTY HOURS</small><b id="pvRange">—</b></div><div><small>PER DAY</small><b id="pvLen">—</b></div></div>
+          <div class="list" id="pvList"></div>
+          <p class="note"><span id="dutyIco"></span><span>Changes apply to the whole portal immediately, including how <b>past days</b> are marked (late, absent, weekly off) on this device.</span></p>
+        </section>
+      </div>
+    </div>
+
+    <!-- EMPLOYEES -->
+    <div class="tab" id="tab-employees" hidden>
+      <section class="glass pad">
+        <div class="card-title"><h3>All employees</h3><span class="chip mute" id="empCount"></span></div>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Employee</th><th>Phone</th><th>Email</th><th>Joined</th><th>This month</th><th></th></tr></thead>
+          <tbody id="empBody"></tbody>
+        </table></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div class="done-overlay" id="modal"><div class="glass modal-box" id="mbox"></div></div>
+
+<script src="js/core.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>

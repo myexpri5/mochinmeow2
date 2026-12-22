@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>mochi n meow · Staff Portal</title>
+<meta name="description" content="Staff attendance and leave portal for mochi n meow pet shop, Kalyani.">
+<link rel="icon" href="assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script>try{var t=localStorage.getItem('mnm_theme');if(t)document.documentElement.dataset.theme=JSON.parse(t)}catch(e){}</script>
+</head>
+<body>
+<header class="pubnav glass">
+  <a class="brand" href="index.html"><img src="assets/logo.png" alt=""><div><b>mochi n meow</b><small>Staff portal</small></div></a>
+  <nav>
+    <a class="lnk" href="#features">Features</a>
+    <a class="lnk" href="#how">How it works</a>
+    <span data-theme-slot></span>
+    <a class="btn btn-primary btn-sm" id="navCta" href="login.html">Login</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <span class="eyebrow glass" data-reveal><i></i> Kalyani · Team portal</span>
+      <h1 data-reveal style="--d:1">Your team,<br><span class="grad">happy &amp; in sync.</span></h1>
+      <p class="lead" data-reveal style="--d:2">Check in, track your attendance and apply for leave in a few taps — built for the people who keep every paw healthy and every heart happy at mochi n meow.</p>
+      <div class="cta" data-reveal style="--d:3">
+        <a class="btn btn-primary" id="ctaMain" href="register.html">Register as employee</a>
+        <a class="btn btn-ghost" id="ctaSub" href="login.html">Login</a>
+      </div>
+    </div>
+    <div class="hero-art" data-reveal style="--d:2">
+      <div class="orb" data-tilt>
+        <img class="logo" src="assets/logo.png" alt="mochi n meow logo — a dog and a cat hugging">
+        <div class="float glass f1"><span class="dot" id="i1"></span><div>Checked in<small>10:02 AM · On time</small></div></div>
+        <div class="float glass f2"><span class="dot" id="i2"></span><div>Leave request<small>Sent to the owner</small></div></div>
+        <div class="float glass f3"><span class="dot" id="i3"></span><div>This month<small>Attendance at a glance</small></div></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="marquee" aria-hidden="true"><div>
+    <span>Healthy paws</span><span>Happy hearts</span><span>Grooming</span><span>Pet food &amp; supplies</span><span>Care for every pet</span><span>mochi n meow</span>
+    <span>Healthy paws</span><span>Happy hearts</span><span>Grooming</span><span>Pet food &amp; supplies</span><span>Care for every pet</span><span>mochi n meow</span>
+  </div></div>
+
+  <section class="block" id="features">
+    <div class="sec-head" data-reveal><h2>Everything your shift needs</h2><p>Simple tools for daily work — no paperwork, no chasing messages.</p></div>
+    <div class="cards3">
+      <article class="glass feat" data-reveal data-tilt style="--d:0"><div class="ic" data-i="clock"></div><h3>One-tap check-in</h3><p>Check in and out with a single button. Every punch is also saved to the shop's Google Sheet.</p></article>
+      <article class="glass feat" data-reveal data-tilt style="--d:1"><div class="ic" data-i="cal"></div><h3>Attendance monitor</h3><p>See your month on a colourful calendar: present, late, leave and absent days, hours worked and more.</p></article>
+      <article class="glass feat" data-reveal data-tilt style="--d:2"><div class="ic" data-i="plane"></div><h3>Leave in seconds</h3><p>Pick the dates, add a reason and send. Your request lands straight in the owner's inbox.</p></article>
+    </div>
+  </section>
+
+  <section class="block" id="how">
+    <div class="sec-head" data-reveal><h2>Get started in four steps</h2></div>
+    <div class="steps">
+      <div class="glass step" data-reveal style="--d:0"><h3>Register once</h3><p>Create your employee account with name, phone and a password.</p></div>
+      <div class="glass step" data-reveal style="--d:1"><h3>Login next time</h3><p>From then on, you'll land straight on the login page.</p></div>
+      <div class="glass step" data-reveal style="--d:2"><h3>Check in &amp; out</h3><p>Start and end your day from the dashboard.</p></div>
+      <div class="glass step" data-reveal style="--d:3"><h3>Apply for leave</h3><p>Need a day off? Send a request in under a minute.</p></div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot wrap">
+  <b>mochi n meow</b> — Healthy paws and happy hearts<br>
+  Rangoli Hall, B-9/1, I.T.I. More, Block B, Kalyani · Contact: 9830156503
+</footer>
+
+<script src="js/core.js"></script>
+<script>
+  const { $, icon, current, isReturning, isAdmin } = MNM;
+  $('#i1').innerHTML = icon('check'); $('#i2').innerHTML = icon('plane'); $('#i3').innerHTML = icon('cal');
+  document.querySelectorAll('[data-i]').forEach(e => e.innerHTML = icon(e.dataset.i));
+  // Returning visitors go to Login; first-timers are invited to Register
+  const main = $('#ctaMain'), sub = $('#ctaSub'), nav = $('#navCta');
+  if (isAdmin()) {
+    main.textContent = 'Open admin panel'; main.href = 'admin.html';
+    sub.textContent = 'Staff login'; sub.href = 'login.html';
+    nav.textContent = 'Admin panel'; nav.href = 'admin.html';
+  } else if (current()) {
+    main.textContent = 'Open my dashboard'; main.href = 'dashboard.html';
+    sub.textContent = 'Apply for leave'; sub.href = 'leave.html';
+    nav.textContent = 'Dashboard'; nav.href = 'dashboard.html';
+  } else if (isReturning()) {
+    main.textContent = 'Login'; main.href = 'login.html';
+    sub.textContent = 'New employee? Register'; sub.href = 'register.html';
+    nav.textContent = 'Login'; nav.href = 'login.html';
+  } else {
+    nav.textContent = 'Register'; nav.href = 'register.html';
+  }
+</script>
+</body>
+</html>
